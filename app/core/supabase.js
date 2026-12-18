@@ -1279,7 +1279,7 @@ export async function loadCloud(){
       // Semana planificada por el coach con calorías: esas calorías y macros son la meta de esta
       // semana (el resto del plan alimenticio sigue igual). Sin calorías, queda la del plan.
       const w=(wp && !wp.error && wp.data && typeof wp.data==="object") ? wp.data : null;
-      state.semanaPlan = (w && +w.kcal>0) ? {phase:w.phase||null, week_start:w.week_start} : null;
+      state.semanaPlan = (w && +w.kcal>0) ? {phase:w.phase||null, phaseName:w.phase_name||null, week_start:w.week_start} : null;
       if(state.semanaPlan) state.coachPlan = Object.assign({plan:null, notes:null, cardio:null, habits:null, habitDays:null}, state.coachPlan||{}, {kcal:+w.kcal, protein:+w.protein||0, carbs:+w.carbs||0, fat:+w.fat||0});
     }
     // Comidas, agua, pasos y hábitos de hoy. La nube manda solo si ya tiene el día
@@ -1858,6 +1858,7 @@ async function sendItem(it){
 const noTable=(e, table)=>!!(e && (e.code==="PGRST205" || e.code==="42P01" || (String(e.message||"").includes(table) && /does not exist|schema cache/i.test(String(e.message||"")))));
 export const salidaNoTable = e => noTable(e, "cardio_outings");
 export const planNoTable = e => noTable(e, "weekly_plan");
+export const fasesNoTable = e => noTable(e, "coach_phases");
 // Mientras falte la tabla, las salidas pendientes no se vuelven a mandar en cada envío de la cola
 // (cada una lleva su recorrido): se espera NO_TABLE_WAIT_MS, salvo que loadCloud vea antes que
 // la tabla ya está (su lectura de cardio_outings sale bien y pone _salidasNoTable en false).

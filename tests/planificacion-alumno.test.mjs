@@ -1,6 +1,7 @@
 // Planificación del año (supabase/planificacion-anual.sql): cuando arranca una semana que el coach
 // planificó con calorías, Comida del alumno usa esas calorías y macros como meta (el resto del plan
-// alimenticio sigue igual) y «Editar meta» dice la fase. Sin semana planificada (o si la función
+// alimenticio sigue igual) y «Editar meta» dice la fase (con el nombre que le puso el coach, si
+// le cambió el nombre o es una fase suya). Sin semana planificada (o si la función
 // todavía no está en la base), queda la meta del plan alimenticio.
 import { newPage, wait, text, ALUMNO, profile } from './lib.mjs';
 
@@ -51,6 +52,14 @@ export default async function ({ base, t }){
     const { p, errs, close } = await open(base, PLAN, 'falla');
     t.has(await text(p, '.ring-lbl'), 'de 2.645 kcal', 'sin la función: la meta del plan');
     t.eq(errs, [], 'errores de la página (sin la función)');
+    await close();
+  }
+  // 5) Fase propia del coach: se ve con el nombre que él le puso.
+  {
+    const { p, errs, close } = await open(base, PLAN, Object.assign({}, SEMANA, { phase: 'cmabc1236', phase_name: 'Peak week' }));
+    await p.click('[data-action="cal-open"]'); await wait(300);
+    t.has(await text(p, '#view'), 'Meta de esta semana · Peak week', 'la fase con el nombre del coach');
+    t.eq(errs, [], 'errores de la página (fase propia)');
     await close();
   }
   // 4) Semana planificada sin plan alimenticio cargado: igual hay meta del coach.

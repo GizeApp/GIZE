@@ -274,6 +274,16 @@ body:not(#_) .plan-edit .ci-grid-2 > * { min-width: 0; }
 .pa-f-volumen { border-left-color:#2E9E5B; }
 .pa-f-recomposicion { border-left-color:var(--gize-blue); }
 .pa-f-vacaciones { border-left-color:#8A6A4F; }
+.pa-f-c0 { border-left-color:#E86FA8; }
+.pa-f-c1 { border-left-color:#5FC9D6; }
+.pa-f-c2 { border-left-color:#B48CF2; }
+.pa-f-c3 { border-left-color:#F0806A; }
+.pa-f-c4 { border-left-color:#9FB4C8; }
+.pa-f-c5 { border-left-color:#D4C34A; }
+.pa-fases-ed { margin:8px 0 14px; padding:12px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+.pa-fase-fila { display:flex; align-items:center; gap:8px; margin-top:8px; }
+.pa-fase-color { width:0; align-self:stretch; border-radius:2px; border-left-width:4px; border-left-style:solid; }
+.pa-fase-nom { flex:1; min-width:0; max-width:320px; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--txt); font:inherit; }
 .pa-acc { display:flex; gap:4px; }
 .pa-btn { width:30px; height:30px; border-radius:8px; border:1px solid var(--border); background:none; color:var(--txt-2); cursor:pointer; font-size:15px; line-height:1; }
 .pa-btn:disabled { opacity:.35; cursor:default; }

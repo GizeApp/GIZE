@@ -35,6 +35,12 @@ export const CoachState = {
 
   coachPlanForm: null,
 
+  // Fases de la planificación del año (planificacion.js): undefined = todavía no se leyeron, null = la
+  // base no tiene la tabla coach_phases (quedan las de siempre), o la lista [{k, n}, …] del coach.
+  paFases: undefined,
+  // «Editar fases» abierto: { rows: [{k, n}, …], dirty, saving }.
+  paFasesForm: null,
+
   // arranca abierto solo si ya hay comidas cargadas para días de descanso — ver
   // coachPlanObj()/renderCoachPlan(): la mayoría de los clientes no necesita un reparto
   // aparte para el día de descanso, así que ocultamos esa tabla por defecto.
