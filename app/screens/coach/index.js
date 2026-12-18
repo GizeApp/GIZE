@@ -34,6 +34,7 @@ import { appNativa } from '../../core/tienda.js';
 import { renderCoachSalidas, salidasTileText } from './salidas.js';
 import { syncRouteViews } from '../../ui/mapa.js';
 import { clientPlanDirty, mealEditHead, renderMealPicker, snapMealEdit } from './planes.js';
+import { avisoSemanaPlan, planAnualDirty, planAnualTile, renderPlanAnual } from './planificacion.js';
 import { coachShell, pageHead, secIcon, renderClientsView, renderHomeView, renderMealsView, renderTplsView } from './panel.js';
 import { gymPorSaber, pintarGym, sinPlanGym } from '../../core/gimnasio.js';
 import { accesoGym, cargarFichaGym, cartelGym, conTarjetaGym, cssGym, enGym, esProfeGym, esSocioGym, focoRec, inviteGym, notaPropios, puedeRecepcion, seccionGym, tileGym, vistaClases, vistaRecepcion, volverFocoRec } from './gimnasio.js';
@@ -102,7 +103,7 @@ function snapEdits(){
 // la ficha y el bloque (los formularios de la ficha y el bloque existen solo después de editarlos).
 export function clientUnsaved(){
   const d=CoachState.coachData; if(!d || !d.id) return "";
-  const q=[routineDirty()&&"la rutina", clientPlanDirty()&&"el plan alimenticio", CoachState.coachInfoForm&&"la ficha", CoachState.coachBlockForm&&"el bloque"].filter(Boolean);
+  const q=[routineDirty()&&"la rutina", clientPlanDirty()&&"el plan alimenticio", CoachState.coachInfoForm&&"la ficha", CoachState.coachBlockForm&&"el bloque", planAnualDirty(d)&&"la planificación del año"].filter(Boolean);
   return q.length>1 ? q.slice(0,-1).join(", ")+" y "+q[q.length-1] : (q[0]||"");
 }
 window.addEventListener("beforeunload", ev => { if(tplDirty() || clientUnsaved()){ ev.preventDefault(); ev.returnValue=""; } });
@@ -221,7 +222,7 @@ export function renderCoach(){
       if(tab==="rutina"){
         panel=renderCoachSchedule(d)+renderCoachRoutine(d);
       } else if(tab==="plan"){
-        panel=renderCoachPlan(d);
+        panel=avisoSemanaPlan(d)+renderCoachPlan(d);
       } else {
         // Ficha en secciones, como Progreso del alumno: un menú de tarjetas y cada una abre su parte.
         // «Cuota» (cobros.js): lo que le paga un alumno propio, solo con Cobros a la vista.
@@ -234,6 +235,7 @@ export function renderCoach(){
           ["chat","Chat con "+esc(String(d.name||"el cliente").split(" ")[0]), null, ()=>{ const n=unreadFor(d.id); if(n) return n+(n===1?" mensaje nuevo":" mensajes nuevos"); if(d.notify&&d.notify.devices===0) return "Mensajes y audios · no tiene los avisos activados"; return "Mensajes y audios"; }],
           ["ficha","Ficha del cliente", ()=>renderCoachInfo(d), ()=>d.info&&Object.keys(d.info).length?"Datos y objetivos":"Sin completar"],
           ["habitos","Hábitos diarios", ()=>renderCoachHabits(d), ()=>{ const h=d.plan&&d.plan.plan&&d.plan.plan.habits; const n=Array.isArray(h)?h.length:0; return n?n+(n===1?" hábito":" hábitos"):"Sin cargar"; }],
+          ["anual","Planificación del año", ()=>renderPlanAnual(d), ()=>planAnualTile(d)],
           ["bloque","Bloque / mesociclo", ()=>renderCoachBlock(d), ()=>{ const b=d.block; if(!b) return "Sin bloque"; const w=blockWeek(b, today()); const n=parseInt(b.weeks)||0; return (b.name||"Bloque cargado")+(w>=1&&(!n||w<=n)?" \u00b7 semana "+w+(isDeload(b,w)?" de descarga":""):""); }],
           ["daily","Seguimiento diario", ()=>secHead("Seguimiento diario","daily")+renderCoachDaily(d), ()=>{ const n=(d.daily||[]).length; return n?n+" registro"+(n===1?"":"s"):"Sin registros"; }],
           ["checkin","Check-in semanal", ()=>secHead("Check-in semanal","checkin")+renderCoachCheckins(d), ()=>{ const n=(d.checkins||[]).length; return n?n+" check-in"+(n===1?"":"s"):"Sin check-ins"; }],
@@ -247,7 +249,7 @@ export function renderCoach(){
         // Socio del gimnasio: «Dejar de ser su profe» en vez de «Desvincular alumno»; con el acceso de los profes
         // pausado, ninguno (gym_ficha_profe no da la ficha: el botón fallaba siempre).
         const gymF=conTarjetaGym(d); if(gymF) cargarFichaGym(d);
-        const ORDER={ ficha:gymF?["chat","gimnasio","ficha","habitos"]:cobroF?["chat","cuota","ficha","habitos"]:["chat","ficha","habitos"], stats:["bloque","peso","hist","volumen","salidas","daily","checkin"] };
+        const ORDER={ ficha:gymF?["chat","gimnasio","ficha","habitos"]:cobroF?["chat","cuota","ficha","habitos"]:["chat","ficha","habitos"], stats:["bloque",...(d.lectura?[]:["anual"]),"peso","hist","volumen","salidas","daily","checkin"] };
         const cur=SECS.find(x=>x[0]===CoachState.coachSec && x[2]);
         const shown=(ORDER[tab]||ORDER.ficha).filter(id=>!(d.lectura && id==="chat")).map(id=>SECS.find(x=>x[0]===id));
         if(cur){

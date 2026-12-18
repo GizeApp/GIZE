@@ -85,6 +85,7 @@ if (!state.diaryDate) state.diaryDate = today();
 if (typeof state.calTarget === "undefined") state.calTarget = null;
 
 if (typeof state.coachPlan === "undefined") state.coachPlan = null;
+if (typeof state.semanaPlan === "undefined") state.semanaPlan = null;
 
 if (typeof state.info === "undefined") state.info = null;
 

@@ -53,7 +53,7 @@ const S = {
   cash: sm('<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>'),
 };
 // Ícono de cada sección de la ficha del alumno (menú de tarjetas de index.js).
-const SEC_IC = { gimnasio:S.gym, cuota:S.cash, chat:S.chat, ficha:S.user, bloque:S.layers, daily:S.sun, checkin:S.check, hist:S.clock, salidas:S.route, volumen:S.bars, peso:S.scale, habitos:S.check };
+const SEC_IC = { anual:S.calendar, gimnasio:S.gym, cuota:S.cash, chat:S.chat, ficha:S.user, bloque:S.layers, daily:S.sun, checkin:S.check, hist:S.clock, salidas:S.route, volumen:S.bars, peso:S.scale, habitos:S.check };
 export const secIcon = k => SEC_IC[k] || "";
 const unreadAll = () => CoachState.coachClients.reduce((n,c)=>n+(unreadFor(c.id)||0), 0);
 

@@ -1155,7 +1155,7 @@ export async function loadCloud(){
       _perfilOk=true;
       if(r.data){ State.cloudProfile=r.data; saveCachedProfile(r.data); }
     }, ()=>{}).then(avisarPerfil);
-    const [pr0, rt0, ws, ss, dl, ck, ci, bl, np, fe, cp, cq, fw, so] = await Promise.all([
+    const [pr0, rt0, ws, ss, dl, ck, ci, bl, np, fe, cp, cq, fw, so, wp] = await Promise.all([
       prof,
       // Si el coach dejó programada una rutina que ya empezó, se aplica antes de leerla
       // (ver supabase/rutina-programada.sql). Si la función no existe todavía, sigue igual.
@@ -1181,7 +1181,10 @@ export async function loadCloud(){
       // Salidas de Cardio a pie / en bici (supabase/cardio-a-pie.sql), sin el recorrido: ese se
       // pide al abrir una (fetchSalidaTrack). Si la tabla todavía no existe da error y quedan las
       // del celular. Una cuenta de coach no las pide (no registra salidas).
-      prof.then(r=>(r && r.data && r.data.role==="coach") ? null : fetchAll(()=>sb.from("cardio_outings").select(SALIDA_COLS).eq("client_id",uid).order("started_at").order("id")), ()=>null)
+      prof.then(r=>(r && r.data && r.data.role==="coach") ? null : fetchAll(()=>sb.from("cardio_outings").select(SALIDA_COLS).eq("client_id",uid).order("started_at").order("id")), ()=>null),
+      // La semana de hoy de la planificación del año de su coach (supabase/planificacion-anual.sql).
+      // Si la función todavía no existe en la base, da error y queda la meta del plan alimenticio.
+      prof.then(r=>(r && r.data && r.data.role==="coach") ? null : Promise.resolve(sb.rpc("semana_planificada")).then(x=>x, ()=>null), ()=>null)
     ]);
     const pr=sbOk(pr0);
     State.cloudProfile=pr.data||null;
@@ -1271,7 +1274,14 @@ export async function loadCloud(){
     if(!ck.error && Array.isArray(ck.data)){ state.checkins={}; ck.data.forEach(r=>{ const o=Object.assign({}, r.answers||{}); if(r.adherence) o.adherence=r.adherence; state.checkins[r.week_start]=o; }); }
     if(!ci.error) state.info = ci.data || null;
     if(!bl.error) state.block = (bl.data && bl.data[0]) ? bl.data[0] : null;
-    if(!np.error) state.coachPlan = np.data ? {kcal:np.data.kcal, protein:np.data.protein, carbs:np.data.carbs, fat:np.data.fat, notes:np.data.notes, plan:np.data.plan||null, cardio:(np.data.plan&&np.data.plan.cardio)||null, habits:(np.data.plan&&np.data.plan.habits)||null, habitDays:(np.data.plan&&np.data.plan.habitDays)||null} : null;
+    if(!np.error){
+      state.coachPlan = np.data ? {kcal:np.data.kcal, protein:np.data.protein, carbs:np.data.carbs, fat:np.data.fat, notes:np.data.notes, plan:np.data.plan||null, cardio:(np.data.plan&&np.data.plan.cardio)||null, habits:(np.data.plan&&np.data.plan.habits)||null, habitDays:(np.data.plan&&np.data.plan.habitDays)||null} : null;
+      // Semana planificada por el coach con calorías: esas calorías y macros son la meta de esta
+      // semana (el resto del plan alimenticio sigue igual). Sin calorías, queda la del plan.
+      const w=(wp && !wp.error && wp.data && typeof wp.data==="object") ? wp.data : null;
+      state.semanaPlan = (w && +w.kcal>0) ? {phase:w.phase||null, week_start:w.week_start} : null;
+      if(state.semanaPlan) state.coachPlan = Object.assign({plan:null, notes:null, cardio:null, habits:null, habitDays:null}, state.coachPlan||{}, {kcal:+w.kcal, protein:+w.protein||0, carbs:+w.carbs||0, fat:+w.fat||0});
+    }
     // Comidas, agua, pasos y hábitos de hoy. La nube manda solo si ya tiene el día
     // (water_ml lo escribe siempre la app); si no, se conserva lo local y se sube.
     _lastDay=null;
@@ -1847,6 +1857,7 @@ async function sendItem(it){
 // Mientras tanto el pie lo dice (syncFootText) y la pantalla puede avisarlo (salidasEnEspera).
 const noTable=(e, table)=>!!(e && (e.code==="PGRST205" || e.code==="42P01" || (String(e.message||"").includes(table) && /does not exist|schema cache/i.test(String(e.message||"")))));
 export const salidaNoTable = e => noTable(e, "cardio_outings");
+export const planNoTable = e => noTable(e, "weekly_plan");
 // Mientras falte la tabla, las salidas pendientes no se vuelven a mandar en cada envío de la cola
 // (cada una lleva su recorrido): se espera NO_TABLE_WAIT_MS, salvo que loadCloud vea antes que
 // la tabla ya está (su lectura de cardio_outings sale bien y pone _salidasNoTable en false).

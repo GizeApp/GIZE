@@ -54,6 +54,7 @@ import { loadBilling } from './screens/coach/plan.js';
 import { calState } from './screens/coach/calendario.js';
 import { mealAction, mealDirty, nutritionRow } from './screens/coach/planes.js';
 import { cerrarPlanillas, planillaAction } from './screens/coach/planillas.js';
+import { planAnualAction, planAnualInput } from './screens/coach/planificacion.js';
 import { abrirRutinaIA, borradorAplicado, rutinaIAAction } from './screens/coach/rutina-ia.js';
 import { iaCoachEstado } from './core/ia-coach.js';
 import { deloadRoutineOf, deloadWeeks } from './core/bloque.js';
@@ -1730,6 +1731,7 @@ document.body.addEventListener("click", async e => {
   if(a==="rt-swap"){ CoachState.coachExMenu=null; CoachState.coachPicker={mode:"swap", i:(+b.dataset.i||0)}; CoachState.coachPCat=null; CoachState.coachPQ=""; renderCoachPicker(); return; }
   if(a==="rt-add"){ CoachState.coachPicker={mode:"add"}; CoachState.coachPCat=null; CoachState.coachPQ=""; renderCoachPicker(); return; }
   if(a==="rt-ins"){ CoachState.coachPicker={mode:"insert", idx:(+b.dataset.i||0)}; CoachState.coachPCat=null; CoachState.coachPQ=""; renderCoachPicker(); return; }
+  if(a.indexOf("pa-")===0 && await planAnualAction(a, b)) return;
   if(a==="info-save"){
     const i=CoachState.coachInfoForm||CoachState.coachData.info||{};
     const row={client_id:CoachState.coachData.id, age:parseInt(i.age)||null, height_cm:parseInt(i.height_cm)||null,
@@ -1866,6 +1868,7 @@ document.body.addEventListener("input", async e => {
   else if(a==="rt-note"){ const ex=day.exercises[+el.dataset.i]; if(ex){ const v=el.value.trim(); if(v) ex.note=v; else delete ex.note; } }
   else if(a==="day-note"){ const v=el.value.trim(); if(v) day.note=v; else delete day.note; }
   else if(a==="rt-rir"||a==="rt-rest"||a==="rt-goal"||a==="rt-video"){ const ex=day.exercises[+el.dataset.i]; if(ex){ const k=(a==="rt-video")?"video":a.slice(3); let v=el.value.trim(); if(k==="video"&&v&&!/^https:\/\//i.test(v)) v="https://"+v.replace(/^[a-z][a-z0-9+.-]*:(\/\/)?/i,""); if(v) ex[k]=v; else delete ex[k]; if(k==="video"){ if(v) ex.videoFor=ex.name; else delete ex.videoFor; } if(a==="rt-rir"||a==="rt-rest") pintarPreset(+el.dataset.i); } }
+  else if(a.indexOf("pa-")===0){ planAnualInput(a, el); return; }
   else if(a.indexOf("info-")===0){ CoachState.coachInfoForm = CoachState.coachInfoForm || Object.assign({}, CoachState.coachData.info||{}); CoachState.coachInfoForm[a.slice(5)] = el.value; return; }
   else if(a.indexOf("blk-")===0){
     blockForm()[a.slice(4)] = el.value;

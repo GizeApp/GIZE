@@ -26,6 +26,7 @@ import { loadTpls } from './rutinas.js';
 import { clientPlanDirty, loadMealTpls } from './planes.js';
 
 import { CoachState } from './state.js';
+import { leerPlanAnual, planAnualDe } from './planificacion.js';
 
 import { loadBilling } from './plan.js';
 
@@ -167,7 +168,7 @@ export async function openClient(id, keep, lectura){
   try{
     // Todas las lecturas del cliente salen juntas (antes iban de a una).
     const sb=State.sb;
-    const [ws, ss, rt, dl, ck, ci, bl, np, sc, so] = await Promise.all([
+    const [ws, ss, rt, dl, ck, ci, bl, np, sc, so, wp] = await Promise.all([
       // Las que crecen con el uso, paginadas (ver fetchAll en core/supabase.js).
       fetchAll(()=>sb.from("body_weights").select("*").eq("client_id",id).order("measured_on")),
       // "*" y no una lista de columnas: trae rpe/pump/joint_pain si existen sin romper la consulta si no.
@@ -185,7 +186,9 @@ export async function openClient(id, keep, lectura){
       // Sus últimas salidas de Cardio a pie / en bici (supabase/cardio-a-pie.sql), sin el
       // recorrido: ese se pide al abrir una (ver salidas.js). Sin la tabla, la sección lo avisa.
       lectura ? Promise.resolve(sb.rpc("gym_cardio_lectura",{socio:id})).catch(e=>({data:null, error:e}))
-        : Promise.resolve(sb.from("cardio_outings").select(SALIDA_COLS).eq("client_id",id).order("started_at",{ascending:false}).order("id").limit(SALIDAS_MAX)).catch(e=>({data:null, error:e}))
+        : Promise.resolve(sb.from("cardio_outings").select(SALIDA_COLS).eq("client_id",id).order("started_at",{ascending:false}).order("id").limit(SALIDAS_MAX)).catch(e=>({data:null, error:e})),
+      // Planificación del año (planificacion.js, supabase/planificacion-anual.sql). Tolerante: sin la tabla, la ficha carga igual.
+      lectura ? null : leerPlanAnual(sb, id)
     ]);
     // Supabase no lanza cuando una lectura falla (sin señal, por ejemplo): devuelve {data:null,
     // error}. Si falla cualquiera de estas, la ficha no se arma: vacía parecía real y al guardar
@@ -217,7 +220,7 @@ export async function openClient(id, keep, lectura){
     if(CoachState.coachSel!==id) return;
     const c=lectura ? { full_name: lectura.nombre, avatar_path: lectura.avatar } : CoachState.coachClients.find(x=>x.id===id);
     CoachState.coachData={id:id, lectura:lectura||null, info:(ci.data||{}), block:((bl.data&&bl.data[0])||null), name:(c&&c.full_name)||"Cliente", avatar:(c&&c.avatar_path)||null, weights:weights, sessions:sessions, routine:routine, routineOrig:routineOrig, draftRestored:restored, ia:(restored && dr.ia && typeof dr.ia==="object") ? dr.ia : null, loadEx:null, daily:(dl.data||[]), checkins:(ck.data||[]), plan:(np.data||null), schedule:(sc&&!sc.error&&sc.data)||[],
-      salidas:(so && !so.error && Array.isArray(so.data)) ? so.data.map(salidaFromRow) : [], salidasError:(so && so.error) ? (salidaNoTable(so.error) ? "tabla" : "error") : ""};
+      salidas:(so && !so.error && Array.isArray(so.data)) ? so.data.map(salidaFromRow) : [], salidasError:(so && so.error) ? (salidaNoTable(so.error) ? "tabla" : "error") : "", ...planAnualDe(wp)};
     if(restored) CoachState.coachClientTab="rutina";
     CoachState.coachPlanForm=forms.p||null; CoachState.coachInfoForm=forms.i||null; CoachState.coachBlockForm=forms.b||null; CoachState.coachWeekSel=null;
     // Notificaciones: si el cliente las tiene activadas y los últimos mensajes. Aparte,

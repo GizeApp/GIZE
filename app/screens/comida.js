@@ -24,6 +24,7 @@ import { IA, iaDisponible, iaVisible } from '../core/ia.js';
 import { plusLimiteSemanal, plusOfertaHtml } from '../ui/ia-plus.js';
 import { appAndroid } from '../core/plataforma.js';
 import { appIOS } from '../core/tienda.js';
+import { faseNombre } from '../core/fases.js';
 
 // Nombre sin la aclaración de la unidad, que ya muestra la hoja del alimento:
 // "Pan lactal blanco (1 rebanada ≈ 25 g)" → "Pan lactal blanco". Las demás aclaraciones
@@ -357,6 +358,7 @@ function renderCoachGoal(){
   return `
     <div class="form-head"><button class="form-back" data-action="cal-cancel">‹</button><div class="form-title">Tu meta diaria</div></div>
     <div class="form-sub">Tu meta la fija tu coach. Si necesitás cambiarla, pedíselo: la actualiza desde su panel y te aparece acá.</div>
+    ${state.semanaPlan ? `<div class="form-sub coach-goal-fase">Meta de esta semana${state.semanaPlan.phase ? ` · <b>${esc(faseNombre(state.semanaPlan.phase))}</b>` : ""}, según la planificación de tu coach.</div>` : ""}
     <div class="coach-goal">
       <div><b>${(+p.kcal||0).toLocaleString("es-AR")||"-"}</b><span>kcal</span></div>
       <div><b>${+p.protein||"-"}</b><span>Proteína (g)</span></div>
