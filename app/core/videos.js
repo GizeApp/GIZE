@@ -94,7 +94,7 @@ const V = {
   "Curl en máquina": "https://www.youtube.com/shorts/K3VputefVE8",
   "Curl 21": "https://www.youtube.com/shorts/RadovrRJ7xc",
   "Curl con barra supino en polea": "https://www.youtube.com/shorts/_EIu8OySoao",
-  "Curl Scott invertido": "https://www.youtube.com/watch?v=hxWK2G4kFHg",
+  "Curl Scott invertido": "https://www.youtube.com/watch?v=Q7NSyYp4qXc",
   "Press francés con barra": "https://www.youtube.com/shorts/CAUWI4sNPKk",
   "Press francés con mancuernas": "https://www.youtube.com/shorts/FgN0vyx8jNE",
   "Extensión en polea": "https://www.youtube.com/shorts/X7pe4Laknis",
